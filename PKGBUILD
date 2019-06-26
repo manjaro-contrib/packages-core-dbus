@@ -4,8 +4,7 @@
 # Contributor: Tom Gundersen <teg@jklm.no>
 # Contributor: Link Dupont <link@subpop.net>
 
-pkgbase=dbus
-pkgname=(dbus dbus-docs)
+pkgname=dbus-apparmor
 pkgver=1.12.16
 pkgrel=1
 pkgdesc="Freedesktop.org message bus system"
@@ -64,8 +63,8 @@ check() {
   make -C dbus check
 }
 
-package_dbus() {
-  provides=(libdbus)
+package() {
+  provides=(libdbus "dbus=$pkgver")
   conflicts=(libdbus)
   replaces=(libdbus)
 
@@ -73,23 +72,14 @@ package_dbus() {
 
   rm -r "$pkgdir/var/run"
 
-  install -Dt "$pkgdir/usr/share/licenses/$pkgname" -m644 dbus/COPYING
+  install -Dt "$pkgdir/usr/share/licenses/dbus" -m644 dbus/COPYING
 
   # We have a pre-assigned uid (81)
   echo 'u dbus 81 "System Message Bus"' |
     install -Dm644 /dev/stdin "$pkgdir/usr/lib/sysusers.d/dbus.conf"
 
-  # Split docs
-  mv "$pkgdir/usr/share/doc" "$srcdir"
-}
-
-package_dbus-docs() {
-  pkgdesc+=" (documentation)"
-  depends=()
-
-  install -Dt "$pkgdir/usr/share/licenses/$pkgname" -m644 dbus/COPYING
-
-  mv doc "$pkgdir/usr/share"
+  # Remove docs
+  rm -r "$pkgdir/usr/share/doc"
 }
 
 # vim:set sw=2 et:
