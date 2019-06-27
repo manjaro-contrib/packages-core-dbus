@@ -4,14 +4,15 @@
 # Contributor: Tom Gundersen <teg@jklm.no>
 # Contributor: Link Dupont <link@subpop.net>
 
-pkgname=dbus-apparmor
+pkgbase=dbus
+pkgname=(dbus dbus-docs)
 pkgver=1.12.16
-pkgrel=1
+pkgrel=1.2
 pkgdesc="Freedesktop.org message bus system"
 url="https://wiki.freedesktop.org/www/Software/dbus/"
 arch=(x86_64)
 license=(GPL custom)
-depends=(systemd-libs expat audit apparmor)
+depends=(systemd-libs expat audit)
 makedepends=(systemd xmlto docbook-xsl python yelp-tools doxygen git autoconf-archive graphviz)
 _commit=23cc709db8fab94f11fa48772bff396b20aea8b0  # tags/dbus-1.12.16^0
 source=("git+https://gitlab.freedesktop.org/dbus/dbus.git#commit=$_commit")
@@ -47,7 +48,6 @@ build() {
     --with-system-pid-file=/run/dbus/pid \
     --with-system-socket=/run/dbus/system_bus_socket \
     --with-systemdsystemunitdir=/usr/lib/systemd/system \
-    --enable-apparmor \
     --enable-inotify \
     --enable-systemd \
     --enable-user-session \
@@ -63,8 +63,8 @@ check() {
   make -C dbus check
 }
 
-package() {
-  provides=(libdbus "dbus=$pkgver")
+package_dbus() {
+  provides=(libdbus)
   conflicts=(libdbus)
   replaces=(libdbus)
 
@@ -72,14 +72,23 @@ package() {
 
   rm -r "$pkgdir/var/run"
 
-  install -Dt "$pkgdir/usr/share/licenses/dbus" -m644 dbus/COPYING
+  install -Dt "$pkgdir/usr/share/licenses/$pkgname" -m644 dbus/COPYING
 
   # We have a pre-assigned uid (81)
   echo 'u dbus 81 "System Message Bus"' |
     install -Dm644 /dev/stdin "$pkgdir/usr/lib/sysusers.d/dbus.conf"
 
-  # Remove docs
-  rm -r "$pkgdir/usr/share/doc"
+  # Split docs
+  mv "$pkgdir/usr/share/doc" "$srcdir"
+}
+
+package_dbus-docs() {
+  pkgdesc+=" (documentation)"
+  depends=()
+
+  install -Dt "$pkgdir/usr/share/licenses/$pkgname" -m644 dbus/COPYING
+
+  mv doc "$pkgdir/usr/share"
 }
 
 # vim:set sw=2 et:
